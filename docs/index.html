@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#6B4E3D">
+  <meta name="description" content="Folio — Lecteur d'e-books EPUB et PDF 100 % local et respectueux de la vie privée.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Folio">
+  <title>Folio — Lecteur EPUB & PDF local</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%3E%3Crect%20width%3D%22120%22%20height%3D%22120%22%20rx%3D%2226%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Cpath%20d%3D%22M27%2032%20C39%2031%2050%2035%2060%2044%20C70%2035%2081%2031%2093%2032%20L93%2080%20C81%2079%2070%2083%2060%2092%20C50%2083%2039%2079%2027%2080%20Z%22%20fill%3D%22none%22%20stroke%3D%22%23111111%22%20stroke-width%3D%225%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cline%20x1%3D%2260%22%20y1%3D%2244%22%20x2%3D%2260%22%20y2%3D%2292%22%20stroke%3D%22%23111111%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M18%2042%20L18%2082%20C18%2087%2021%2090%2026%2090%20L48%2090%20C54%2090%2058%2093%2060%2097%20C62%2093%2066%2090%2072%2090%20L75%2090%22%20fill%3D%22none%22%20stroke%3D%22%23111111%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M89%2090%20L94%2090%20C99%2090%20102%2087%20102%2082%20L102%2042%22%20fill%3D%22none%22%20stroke%3D%22%23111111%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M79%2031%20L79%20102%20C79%20105%2085%20105%2085%20102%20L85%2031%22%20fill%3D%22%23FFFFFF%22%20stroke%3D%22%23111111%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <input id="fileInput" type="file" accept=".epub,.pdf,application/epub+zip,application/pdf" multiple hidden>
+
+  <!-- ==================== LIBRARY VIEW ==================== -->
+  <div id="libraryView" class="view">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 120 120" fill="none" stroke="#111111" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M27 32 C39 31 50 35 60 44 C70 35 81 31 93 32 L93 80 C81 79 70 83 60 92 C50 83 39 79 27 80 Z"/>
+            <line x1="60" y1="44" x2="60" y2="92"/>
+            <path d="M18 42 L18 82 C18 87 21 90 26 90 L48 90 C54 90 58 93 60 97 C62 93 66 90 72 90 L75 90"/>
+            <path d="M89 90 L94 90 C99 90 102 87 102 82 L102 42"/>
+            <path d="M79 31 L79 102 C79 105 85 105 85 102 L85 31" fill="#FFFFFF"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">Folio</div>
+          <div class="brand-sub">100 % local • Sans compte</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="btnStats" class="icon-btn" title="Statistiques de lecture" aria-label="Statistiques">📊</button>
+        <button id="btnFolders" class="icon-btn" title="Dossier surveillé" aria-label="Dossier surveillé">📁</button>
+        <button id="btnInstall" class="icon-btn hidden" title="Installer l'application" aria-label="Installer">⬇️</button>
+      </div>
+    </header>
+
+    <main class="library-main">
+      <section class="import-banner">
+        <div>
+          <h2>Importer depuis Google Drive ou l'appareil</h2>
+          <p>Les fichiers EPUB et PDF sont copiés localement dans votre navigateur. Aucune donnée n'est envoyée.</p>
+        </div>
+        <div class="banner-actions">
+          <button id="btnImportDrive" class="btn-primary">Importer (Drive / Fichiers)</button>
+          <button id="btnWatchFolder" class="btn-tonal">Analyser un dossier</button>
+        </div>
+      </section>
+
+      <section id="continueSection" class="hidden"></section>
+
+      <section class="filters-row">
+        <div id="statusChips" class="chip-group">
+          <button class="chip active" data-status="ALL">Tous</button>
+          <button class="chip" data-status="READING">En cours</button>
+          <button class="chip" data-status="TO_READ">À lire</button>
+          <button class="chip" data-status="FINISHED">Terminé</button>
+        </div>
+        <select id="sortSelect" class="sort-select" aria-label="Trier la bibliothèque">
+          <option value="RECENT">Dernière lecture</option>
+          <option value="TITLE">Titre (A-Z)</option>
+          <option value="AUTHOR">Auteur (A-Z)</option>
+          <option value="PROGRESS">Progression</option>
+        </select>
+      </section>
+
+      <div id="tagChips" class="chip-group hidden"></div>
+
+      <section id="bookGrid" class="book-grid"></section>
+
+      <section id="emptyState" class="empty-state hidden">
+        <div style="font-size:2.4rem" aria-hidden="true">📖</div>
+        <h3>Votre bibliothèque est vide</h3>
+        <p>Importez un fichier <strong>.epub</strong> ou <strong>.pdf</strong> depuis votre appareil ou Google Drive, ou glissez-déposez-le directement sur cette fenêtre.</p>
+        <button id="btnEmptyImport" class="btn-primary">Choisir un e-book</button>
+      </section>
+    </main>
+
+    <button id="fabImport" class="fab" aria-label="Ajouter un livre">＋ Importer</button>
+  </div>
+
+  <!-- ==================== READER VIEW ==================== -->
+  <div id="readerView" class="reader-view hidden">
+    <div id="paperOverlay" class="paper-overlay"></div>
+    <div id="blueLightOverlay" class="bluelight-overlay"></div>
+    <div id="dimOverlay" class="dim-overlay"></div>
+    <div id="brightnessEdge" class="brightness-edge" title="Glisser verticalement pour régler la luminosité"></div>
+
+    <div id="brightnessHud" class="brightness-hud hidden">
+      <span>☀</span>
+      <div class="brightness-bar"><div id="brightnessBarFill" class="brightness-bar-fill"></div></div>
+      <span id="brightnessPct">100%</span>
+    </div>
+
+    <header id="readerTopBar" class="reader-topbar">
+      <button id="btnBack" class="icon-btn" title="Retour à la bibliothèque" aria-label="Retour">←</button>
+      <div class="reader-title-wrap">
+        <div id="readerBookTitle" class="reader-book-title">Titre</div>
+        <div id="readerChapterSub" class="reader-chapter-sub">Chapitre</div>
+      </div>
+      <button id="btnRsvp" class="icon-btn" title="Lecture rapide (RSVP)" aria-label="Lecture rapide">⚡</button>
+      <button id="btnSearch" class="icon-btn" title="Rechercher dans le livre" aria-label="Rechercher">🔍</button>
+      <button id="btnBookmark" class="icon-btn" title="Marquer cette page" aria-label="Marque-page">🔖</button>
+      <button id="btnAppearance" class="icon-btn" title="Apparence et filtres" aria-label="Apparence">Aa</button>
+    </header>
+
+    <div id="readerSurface" class="reader-surface">
+      <div id="readerContent" class="reader-content-inner"></div>
+      <div id="readerPageFooter" class="reader-page-footer hidden">
+        <span id="footerChapterLabel"></span>
+        <span id="footerPageLabel"></span>
+      </div>
+    </div>
+
+    <iframe id="pdfFrame" class="pdf-frame hidden" title="Lecteur PDF"></iframe>
+
+    <div id="selectionBar" class="selection-bar hidden" role="toolbar" aria-label="Surligner la sélection">
+      <button class="swatch yellow" data-color="yellow" title="Jaune" aria-label="Surligner en jaune"></button>
+      <button class="swatch green" data-color="green" title="Vert" aria-label="Surligner en vert"></button>
+      <button class="swatch blue" data-color="blue" title="Bleu" aria-label="Surligner en bleu"></button>
+      <button class="swatch pink" data-color="pink" title="Rose" aria-label="Surligner en rose"></button>
+      <button class="swatch orange" data-color="orange" title="Orange" aria-label="Surligner en orange"></button>
+      <button id="btnSelectionNote" class="icon-btn" title="Préciser / Ajouter une note" aria-label="Éditer l'annotation">✎</button>
+      <button id="btnSelectionClose" class="icon-btn" title="Fermer" aria-label="Fermer">✕</button>
+    </div>
+
+    <footer id="readerBottomBar" class="reader-bottombar">
+      <div class="progress-header">
+        <button id="btnToc" class="btn-tonal" style="min-height:40px;padding:0 14px">☰ Sommaire</button>
+        <div class="chapter-meta">
+          <strong id="bottomChapterTitle">Chapitre</strong>
+          <span id="bottomProgressPct">0 % du livre</span>
+        </div>
+        <div id="pageNavBtns" style="display:flex;gap:4px">
+          <button id="btnPrevPage" class="icon-btn" style="width:40px;height:40px;min-width:40px;min-height:40px" aria-label="Page précédente">‹</button>
+          <button id="btnNextPage" class="icon-btn" style="width:40px;height:40px;min-width:40px;min-height:40px" aria-label="Page suivante">›</button>
+        </div>
+      </div>
+      <div class="slider-wrap">
+        <input id="progressSlider" type="range" min="0" max="1000" value="0" aria-label="Position dans le livre">
+        <div id="chapterTicks" class="chapter-ticks"></div>
+      </div>
+      <div class="remaining-stats">
+        <span id="chapterRemaining">—</span>
+        <span id="bookRemaining">—</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ==================== MODALS / SHEETS ==================== -->
+  <div id="modalBackdrop" class="modal-backdrop hidden">
+    <div id="modalSheet" class="sheet" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <!-- RSVP Overlay -->
+  <div id="rsvpOverlay" class="rsvp-overlay hidden" role="dialog" aria-label="Mode lecture rapide RSVP">
+    <div class="sheet-header">
+      <h3>Lecture rapide (RSVP)</h3>
+      <button id="btnRsvpClose" class="icon-btn" style="color:#fff" aria-label="Fermer RSVP">✕</button>
+    </div>
+    <div class="rsvp-stage">
+      <div class="rsvp-reticle" aria-live="off">
+        <span id="rsvpBefore"></span><span id="rsvpOrp" class="rsvp-orp"></span><span id="rsvpAfter"></span>
+      </div>
+      <div id="rsvpCounter" style="font-size:0.85rem;opacity:0.7">Mot 0 / 0</div>
+    </div>
+    <div class="rsvp-controls">
+      <div class="control-label">
+        <span>Vitesse</span>
+        <strong id="rsvpWpmLabel">320 mots/min</strong>
+      </div>
+      <input id="rsvpWpmSlider" type="range" min="120" max="900" step="20" value="320" style="width:100%;accent-color:#ff6b4a">
+      <div class="rsvp-btns">
+        <button id="btnRsvpRestart" class="btn-tonal" style="background:#23201d;color:#fff;border-color:#3a3530">↺</button>
+        <button id="btnRsvpBack" class="btn-tonal" style="background:#23201d;color:#fff;border-color:#3a3530">−10</button>
+        <button id="btnRsvpPlay" class="btn-primary" style="min-width:120px;background:#ff6b4a;color:#fff">Lecture</button>
+        <button id="btnRsvpFwd" class="btn-tonal" style="background:#23201d;color:#fff;border-color:#3a3530">+10</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-screen image zoom -->
+  <div id="zoomBackdrop" class="zoom-backdrop hidden" role="dialog" aria-label="Image en plein écran">
+    <div class="sheet-header" style="width:100%;max-width:720px;color:#fff">
+      <span id="zoomCaption" style="font-size:0.9rem;opacity:0.85">Illustration</span>
+      <button id="btnZoomClose" class="icon-btn" style="color:#fff" aria-label="Fermer l'image">✕</button>
+    </div>
+    <div id="zoomScroll" class="zoom-scroll">
+      <img id="zoomImg" alt="Illustration du livre">
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;width:100%;max-width:360px;color:#fff">
+      <span>−</span>
+      <input id="zoomSlider" type="range" min="100" max="400" step="10" value="100" style="flex:1;accent-color:#d9b8a0">
+      <span>+</span>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

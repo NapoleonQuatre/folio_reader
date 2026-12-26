@@ -1,0 +1,6 @@
+{
+  "name": "Folio",
+  "description": "Lecteur d'e-books EPUB et PDF 100 % local, minimaliste et personnalisable.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
